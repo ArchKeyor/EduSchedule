@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import type { TimetableSchedule, SchoolClass, Teacher, ClassRoom, TimeSlot, Subject, Shift, TimetableSlotAssignment } from '../types';
 import {
   CheckSquare, Plus, Trash2, Sparkles, Loader2, RefreshCw, CheckCircle2,
-  Calendar, AlertTriangle, Users, BookOpen, Clock, LayoutGrid
+  Calendar, AlertTriangle, Users, BookOpen, Clock, LayoutGrid, Download
 } from 'lucide-react';
 import { ManualLessonModal } from '../components/ManualLessonModal';
 import { api, runSolver } from '../services/api';
@@ -239,6 +239,76 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({
     } catch (err: any) {
       alert('Erro ao remover aula: ' + err.message);
     }
+  };
+
+  const handleExportCSV = () => {
+    const allAssignments = schedule?.assignments || [];
+    if (allAssignments.length === 0) {
+      alert('Nenhuma aula alocada para exportar.');
+      return;
+    }
+
+    const esc = (val: string) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows: string[] = [];
+
+    // Seção 1: Grade agrupada por Turma
+    rows.push(['=== GRADE POR TURMA ==='].map(esc).join(';'));
+    for (const cls of effectiveClasses) {
+      const clsSlots = getSlotsForClass(cls).filter(s => !s.is_break);
+      const clsAssignments = allAssignments.filter(
+        a => a.school_class === cls.id || a.class_name === cls.name
+      );
+      rows.push('');
+      rows.push([`Turma: ${cls.name}`, cls.grade_level || ''].map(esc).join(';'));
+      rows.push(['Horário', ...days.map(d => d.name)].map(esc).join(';'));
+
+      for (const slot of clsSlots) {
+        const timeLabel = `${slot.name} (${slot.start_time.slice(0, 5)}-${slot.end_time.slice(0, 5)})`;
+        const cells = days.map(d => {
+          const matches = getAssignmentsForList(clsAssignments, d.id, slot);
+          if (matches.length === 0) return '-';
+          return matches.map(m => `${m.subject_name} (${m.teacher_name})`).join(' / ');
+        });
+        rows.push([timeLabel, ...cells].map(esc).join(';'));
+      }
+    }
+
+    // Seção 2: Grade agrupada por Professor
+    rows.push('');
+    rows.push(['=== GRADE POR PROFESSOR ==='].map(esc).join(';'));
+    const allRegularSlots = effectiveSlots
+      .filter(s => !s.is_break)
+      .slice()
+      .sort((a, b) => a.shift - b.shift || a.order - b.order);
+
+    for (const teacher of teachers) {
+      const tAssignments = allAssignments.filter(a => a.teacher === teacher.id);
+      rows.push('');
+      rows.push([`Professor: ${teacher.name}`, teacher.email || ''].map(esc).join(';'));
+      rows.push(['Horário', ...days.map(d => d.name)].map(esc).join(';'));
+
+      for (const slot of allRegularSlots) {
+        const timeLabel = `${slot.name} (${slot.start_time.slice(0, 5)}-${slot.end_time.slice(0, 5)})`;
+        const cells = days.map(d => {
+          const matches = getAssignmentsForList(tAssignments, d.id, slot);
+          if (matches.length === 0) return '-';
+          return matches.map(m => `${m.class_name} - ${m.subject_name}`).join(' / ');
+        });
+        rows.push([timeLabel, ...cells].map(esc).join(';'));
+      }
+    }
+
+    const csvContent = '\uFEFF' + rows.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const safeName = (schedule?.name || 'grade_horaria').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    link.download = `${safeName}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const days = [
@@ -700,6 +770,16 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <span className="text-slate-600 font-medium">Aviso de janela</span>
           </span>
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            disabled={!schedule?.assignments?.length}
+            className="flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-700 font-semibold px-3 py-1.5 rounded-lg border border-emerald-200 text-xs transition cursor-pointer shadow-2xs"
+            title="Exportar grade agrupada por turma e professor (Excel / CSV)"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Exportar Excel (CSV)</span>
+          </button>
           <button
             type="button"
             onClick={() => handleOpenManualModal()}
