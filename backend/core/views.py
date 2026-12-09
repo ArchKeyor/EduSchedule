@@ -384,6 +384,13 @@ class InstitutionSettingViewSet(viewsets.ViewSet):
 def run_solver(request):
     schedule_name = request.data.get('name', 'Grade Oficial 2026.1 (IA Timetabling)')
     semester = request.data.get('semester', '1º Semestre 2026')
+    weights = request.data.get('weights')
+    if isinstance(weights, dict):
+        for key, val in weights.items():
+            try:
+                ConstraintConfig.objects.filter(key=key, is_hard=False).update(weight=int(val))
+            except (TypeError, ValueError):
+                continue
     solver = TimetablingSolver(schedule_name=schedule_name, semester=semester)
     result = solver.solve()
     return Response(result, status=status.HTTP_200_OK)

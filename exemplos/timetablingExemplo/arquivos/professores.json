@@ -1,0 +1,52 @@
+[
+    {
+        "id": "4f581d14-3002-4ef1-a6da-53798bb0cf14",
+        "nome": "João",
+        "apelido": "Jão"
+    },
+    {
+        "id": "8032eae3-096c-4738-89a7-6493fbab832e",
+        "nome": "Maria",
+        "apelido": "Maria"
+    },
+    {
+        "id": "ae2e6d5a-336c-4a2a-b748-083a8689b3ef",
+        "nome": "Iná",
+        "apelido": "Iná"
+    },
+    {
+        "id": "ef0a1a9e-59db-41e3-a4b8-693b6a98d88b",
+        "nome": "Diana",
+        "apelido": "Diana"
+    },
+    {
+        "id": "e7503b05-6ec1-44d2-9beb-7c942b59de52",
+        "nome": "Ana",
+        "apelido": "Ana"
+    },
+    {
+        "id": "717e8b43-5993-43b8-bac9-e63abf7a4c5b",
+        "nome": "Sebastião",
+        "apelido": "Tião"
+    },
+    {
+        "id": "c0c542be-c119-4b0c-9e41-a3435079c79f",
+        "nome": "Mara",
+        "apelido": "Mara"
+    },
+    {
+        "id": "48ddb85c-5738-4e27-b559-39ebd79aa109",
+        "nome": "Carolina",
+        "apelido": "Carol"
+    },
+    {
+        "id": "2a532aff-4752-4d5e-b86a-0c12bfb7961f",
+        "nome": "Lucas",
+        "apelido": "Lucas"
+    },
+    {
+        "id": "d18363c1-51cd-4d94-bc92-bb036ad976fb",
+        "nome": "Antônio João",
+        "apelido": "Antônio"
+    }
+]

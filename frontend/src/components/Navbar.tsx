@@ -14,6 +14,8 @@ interface NavbarProps {
   isSolving: boolean;
   viabilityScore?: number;
   hasConflicts?: boolean;
+  hardViolationsCount?: number;
+  softPenaltiesScore?: number;
   currentUser?: UserSession | null;
   onLogout?: () => void;
 }
@@ -23,7 +25,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   onRunSolver,
   isSolving,
-  hasConflicts = true,
+  hasConflicts = false,
+  hardViolationsCount = 0,
+  softPenaltiesScore = 0,
   currentUser,
   onLogout
 }) => {
@@ -132,14 +136,28 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       <div className="flex items-center space-x-3">
         {hasConflicts && (
-          <div className="hidden sm:flex items-center bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg text-xs text-amber-800 font-medium space-x-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-            <span>1 Conflito Leve Pendente</span>
+          <div
+            className={`hidden sm:flex items-center px-3 py-1.5 rounded-lg text-xs font-medium space-x-1.5 border ${
+              hardViolationsCount > 0
+                ? 'bg-rose-50 border-rose-200 text-rose-800'
+                : 'bg-amber-50 border-amber-200 text-amber-800'
+            }`}
+          >
+            <AlertTriangle
+              className={`w-3.5 h-3.5 animate-pulse ${
+                hardViolationsCount > 0 ? 'text-rose-600' : 'text-amber-600'
+              }`}
+            />
+            <span>
+              {hardViolationsCount > 0
+                ? `${hardViolationsCount} ${hardViolationsCount === 1 ? 'Violação Rígida' : 'Violações Rígidas'}`
+                : `${Math.round(softPenaltiesScore)} pts em Alertas Leves`}
+            </span>
           </div>
         )}
 
         <button
-          onClick={onRunSolver}
+          onClick={() => onRunSolver()}
           disabled={isSolving}
           className="flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-75 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer"
         >

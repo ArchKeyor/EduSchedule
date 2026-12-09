@@ -1,0 +1,92 @@
+[
+    {
+        "id": "e26d9699-448d-4b20-adbb-11322077ba84",
+        "nome": "Algebra Linear",
+        "apelido": "Algebra"
+    },
+    {
+        "id": "a3f9640f-5bc0-4d5f-8270-9481685c186a",
+        "nome": "Atividades Práticas MA",
+        "apelido": "AptaMA"
+    },
+    {
+        "id": "0f551816-7cb8-4df8-86fa-227859e6a1d7",
+        "nome": "Física Experimental",
+        "apelido": "Física"
+    },
+    {
+        "id": "04da17b4-1738-4784-b911-170d1c118415",
+        "nome": "Inglês",
+        "apelido": "Inglês"
+    },
+    {
+        "id": "24c7c3b3-c6e5-43c0-b10d-9bb503553f71",
+        "nome": "Linguagem de Programação I",
+        "apelido": "LPI"
+    },
+    {
+        "id": "11129ca1-5d5c-4775-9700-2e196bcb0e63",
+        "nome": "Probabilidade e Estatística",
+        "apelido": "PE"
+    },
+    {
+        "id": "d9f8b88a-031a-4fac-bbf0-1132e3d14f11",
+        "nome": "Aptividades Práticas DH",
+        "apelido": "AptaDH"
+    },
+    {
+        "id": "fa0b5411-2223-4f93-aae3-adb1acab2b36",
+        "nome": "Complexidade de Algoritmos",
+        "apelido": "CAED"
+    },
+    {
+        "id": "269cd4af-2f20-4368-b6ce-48802e03ca72",
+        "nome": "Desebvimento de Software - WEB",
+        "apelido": "DSWeb"
+    },
+    {
+        "id": "a8a69c4d-1beb-4c9b-8ad0-31a344145d3d",
+        "nome": "Engenharia de Requisitos",
+        "apelido": "EngReq"
+    },
+    {
+        "id": "7b7691be-5f24-4370-9366-0d3d2d5af6e9",
+        "nome": "Gerenciamento de Banco de Dados",
+        "apelido": "GBD"
+    },
+    {
+        "id": "38c2851c-2f4e-463c-9c30-6780c7565cbc",
+        "nome": "Sistemas Operacionais",
+        "apelido": "SO"
+    },
+    {
+        "id": "342ae63b-4e6b-4f92-a82b-46688a5a4710",
+        "nome": "Arquitetura de Microservições",
+        "apelido": "AMSAAS"
+    },
+    {
+        "id": "d70d18cb-0664-490f-93a1-7e886331bf4f",
+        "nome": "Elaboração de Projeto Final",
+        "apelido": "EPF"
+    },
+    {
+        "id": "cf90021c-484a-4ff9-97fc-721b369f49d8",
+        "nome": "Gerenciamento de Projetos",
+        "apelido": "GenProj"
+    },
+    {
+        "id": "593ad500-40db-4df2-a360-da4439e0d987",
+        "nome": "Laboratório de Programação e Desenvolvimento",
+        "apelido": "LabProg"
+    },
+    {
+        "id": "b2650109-1846-4a78-9728-dd6db58259c2",
+        "nome": "Melhores Práticas de Devops",
+        "apelido": "Devops"
+    },
+    {
+        "id": "3b597e73-c45b-4c21-a758-071305396912",
+        "nome": "Teste e Manutenção de Software",
+        "apelido": "TManut"
+    }
+]

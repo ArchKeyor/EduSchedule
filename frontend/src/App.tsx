@@ -87,10 +87,10 @@ export function App() {
     }
   }, [currentUser]);
 
-  const handleRunSolver = async () => {
+  const handleRunSolver = async (weights?: Record<string, number>) => {
     try {
       setIsSolving(true);
-      const res = await api.runSolver('Grade Oficial 2026.1 (IA Timetabling)', '1º Semestre 2026');
+      const res = await api.runSolver('Grade Oficial 2026.1 (IA Timetabling)', '1º Semestre 2026', weights);
       const updatedSchedule = await api.getActiveTimetable();
       setSchedule(updatedSchedule);
       const summaryLines = Array.isArray(res.classes_summary)
@@ -133,10 +133,12 @@ export function App() {
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        onRunSolver={handleRunSolver}
+        onRunSolver={() => handleRunSolver()}
         isSolving={isSolving}
         viabilityScore={schedule?.viability_score}
-        hasConflicts={schedule ? schedule.soft_penalties_score > 0 : true}
+        hasConflicts={schedule ? (schedule.hard_violations_count > 0 || schedule.soft_penalties_score > 0) : false}
+        hardViolationsCount={schedule?.hard_violations_count ?? 0}
+        softPenaltiesScore={schedule?.soft_penalties_score ?? 0}
         currentUser={currentUser}
         onLogout={handleLogout}
       />

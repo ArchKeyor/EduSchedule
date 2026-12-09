@@ -1,0 +1,102 @@
+[
+    {
+        "id": "afd88a50-0ab5-476c-8d2c-b07645794a85",
+        "dia": "Segunda-feira",
+        "horario": "08:10 - 09:00"
+    },
+    {
+        "id": "e392f29f-5cb0-4817-8d87-522ff9643374",
+        "dia": "Segunda-feira",
+        "horario": "09:00 - 09:50"
+    },
+    {
+        "id": "6a236130-03ea-4324-a68e-def410c2f9dc",
+        "dia": "Segunda-feira",
+        "horario": "10:10 - 11:00"
+    },
+    {
+        "id": "8c2bf242-2aba-40c4-9dc8-c0c8bf13e146",
+        "dia": "Segunda-feira",
+        "horario": "11:00 - 11:50"
+    },
+    {
+        "id": "d7409132-9f1d-4d8b-946a-93a293ed49b2",
+        "dia": "Terça-feira",
+        "horario": "08:10 - 09:00"
+    },
+    {
+        "id": "67feadd6-4a05-4965-bb8e-40d548be47e1",
+        "dia": "Terça-feira",
+        "horario": "09:00 - 09:50"
+    },
+    {
+        "id": "413f185c-86ea-4cde-be07-8e23fece4d2b",
+        "dia": "Terça-feira",
+        "horario": "10:10 - 11:00"
+    },
+    {
+        "id": "7253081f-baf6-418f-ae2b-4e6fe5650acb",
+        "dia": "Terça-feira",
+        "horario": "11:00 - 11:50"
+    },
+    {
+        "id": "641e0a61-21e7-4a24-96cd-4d6be591822c",
+        "dia": "Quarta-feira",
+        "horario": "08:10 - 09:00"
+    },
+    {
+        "id": "2e8e7515-15b5-46aa-9037-05ef2da5f518",
+        "dia": "Quarta-feira",
+        "horario": "09:00 - 09:50"
+    },
+    {
+        "id": "74a262eb-3357-45d6-bc0a-5e7e5d354a5a",
+        "dia": "Quarta-feira",
+        "horario": "10:10 - 11:00"
+    },
+    {
+        "id": "26e8ae45-2ff3-4a45-bc88-7d89ae3cc945",
+        "dia": "Quarta-feira",
+        "horario": "11:00 - 11:50"
+    },
+    {
+        "id": "739b50a0-52c1-40bf-b6bf-5f422bb75b26",
+        "dia": "Quinta-feira",
+        "horario": "08:10 - 09:00"
+    },
+    {
+        "id": "b9189cc5-931f-45df-a87e-9c17321f3af6",
+        "dia": "Quinta-feira",
+        "horario": "09:00 - 09:50"
+    },
+    {
+        "id": "a5ff756f-4d26-4be4-8808-df7c98513ec9",
+        "dia": "Quinta-feira",
+        "horario": "10:10 - 11:00"
+    },
+    {
+        "id": "897fa0e2-7018-4612-b518-3e4de984a22b",
+        "dia": "Quinta-feira",
+        "horario": "11:00 - 11:50"
+    },
+    {
+        "id": "34c0ab6d-e911-46c4-ae7b-222b6a0e8f68",
+        "dia": "Sexta-feira",
+        "horario": "08:10 - 09:00"
+    },
+    {
+        "id": "adacddeb-8812-4d57-9eed-105c3c7f05d0",
+        "dia": "Sexta-feira",
+        "horario": "09:00 - 09:50"
+    },
+    {
+        "id": "c8eea288-82a4-45eb-b6ef-b1c13a42172f",
+        "dia": "Sexta-feira",
+        "horario": "10:10 - 11:00"
+    },
+    {
+        "id": "f7f9a456-c4b8-4035-96f8-bbd6af4472ab",
+        "dia": "Sexta-feira",
+        "horario": "11:00 - 11:50"
+    }
+]

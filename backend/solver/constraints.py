@@ -135,7 +135,7 @@ class ConstraintEvaluator:
                 'message': f"{t_label} com {gaps} janela(s) vaga(s) em {d_label}"
             })
 
-        # B. Subject Distribution (Avoid too many isolated singles or overcrowding)
+        # B. Subject Distribution (Avoid overcrowding same subject on the same day)
         balance_weight = self.weights.get('daily_balance_weight', 70)
         for c_id, days_map in class_day_subjects.items():
             for day, subj_list in days_map.items():
@@ -143,7 +143,7 @@ class ConstraintEvaluator:
                 for s in subj_list:
                     counts[s] = counts.get(s, 0) + 1
                 for s, count in counts.items():
-                    if count > 2: # More than 2 lessons of the same subject on the same day
+                    if count > 2:  # More than 2 lessons of the same subject on the same day
                         soft_penalty += (count - 2) * balance_weight
                         soft_details.append({
                             'type': 'SOFT_BALANCE',
@@ -151,6 +151,55 @@ class ConstraintEvaluator:
                             'subject_id': s,
                             'day': day,
                             'message': f"Turma {c_id} com {count} aulas da disciplina {s} no mesmo dia"
+                        })
+
+        # C. Double Lesson Grouping (Penalize split lessons of same subject on the same day)
+        double_weight = self.weights.get('double_lesson_weight', 90)
+        if double_weight > 0:
+            class_day_subj_positions = {}
+            for a in assignments:
+                pos = a.get('regular_order', a['slot_order'])
+                shift_key = a.get('shift_id', 0)
+                class_day_subj_positions.setdefault(
+                    (a['class_id'], a['day'], a['subject_id'], shift_key), []
+                ).append(pos)
+
+            for (c_id, day, s_id, _shift_key), positions in class_day_subj_positions.items():
+                if len(positions) > 1:
+                    sorted_pos = sorted(set(positions))
+                    splits = sum(
+                        1 for idx in range(len(sorted_pos) - 1)
+                        if sorted_pos[idx + 1] - sorted_pos[idx] > 1
+                    )
+                    if splits > 0:
+                        soft_penalty += splits * double_weight
+                        soft_details.append({
+                            'type': 'SOFT_DOUBLE',
+                            'class_id': c_id,
+                            'subject_id': s_id,
+                            'day': day,
+                            'message': f"Turma {c_id} com aulas da disciplina {s_id} separadas no Dia {day}"
+                        })
+
+        # D. Teacher Day Concentration (Penalize excess isolated workdays for a teacher)
+        conc_weight = self.weights.get('day_concentration_weight', 60)
+        if conc_weight > 0:
+            teacher_days_counts = {}
+            for a in assignments:
+                t_id = a['teacher_id']
+                teacher_days_counts.setdefault(t_id, {})
+                teacher_days_counts[t_id][a['day']] = teacher_days_counts[t_id].get(a['day'], 0) + 1
+
+            for t_id, day_counts in teacher_days_counts.items():
+                if len(day_counts) > 1:
+                    single_lesson_days = sum(1 for cnt in day_counts.values() if cnt == 1)
+                    if single_lesson_days > 0:
+                        soft_penalty += single_lesson_days * conc_weight
+                        t_label = teacher_names.get(t_id, f"Professor {t_id}")
+                        soft_details.append({
+                            'type': 'SOFT_CONCENTRATION',
+                            'teacher_id': t_id,
+                            'message': f"{t_label} com {single_lesson_days} dia(s) de aula única isolada"
                         })
 
         # Viability Score calculation: 100 - (Hard * 25 + Soft normalized)

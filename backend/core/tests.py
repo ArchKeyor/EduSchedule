@@ -136,3 +136,57 @@ class MultiShiftSolverTests(TestCase):
         # Assert
         self.assertEqual(res['soft_penalty'], 0)
         self.assertEqual(res['soft_details'], [])
+
+    def test_double_lesson_and_day_concentration_weights_are_evaluated(self):
+        # Arrange
+        from solver.constraints import ConstraintEvaluator
+        evaluator = ConstraintEvaluator({
+            'min_gap_weight': 0,
+            'daily_balance_weight': 0,
+            'double_lesson_weight': 90,
+            'day_concentration_weight': 60,
+        })
+        # Same class & subject split on day 0 (order 1 and 3) + isolated single lesson on day 1
+        assignments = [
+            {
+                'class_id': self.class_a.id, 'day': 0, 'slot_id': self.m_slot1.id,
+                'slot_order': 1, 'regular_order': 1, 'shift_id': self.morning.id,
+                'teacher_id': self.teacher.id, 'subject_id': self.subject.id,
+            },
+            {
+                'class_id': self.class_a.id, 'day': 0, 'slot_id': 998,
+                'slot_order': 3, 'regular_order': 3, 'shift_id': self.morning.id,
+                'teacher_id': self.teacher.id, 'subject_id': self.subject.id,
+            },
+            {
+                'class_id': self.class_a.id, 'day': 1, 'slot_id': self.m_slot1.id,
+                'slot_order': 1, 'regular_order': 1, 'shift_id': self.morning.id,
+                'teacher_id': self.teacher.id, 'subject_id': self.subject.id,
+            },
+        ]
+
+        # Act
+        res = evaluator.evaluate_schedule(assignments, {}, teacher_names={self.teacher.id: self.teacher.name})
+
+        # Assert: 1 split (90) + 1 isolated single-lesson day (60) = 150
+        self.assertEqual(res['soft_penalty'], 150)
+
+    def test_run_solver_endpoint_persists_custom_weights(self):
+        # Arrange
+        from core.models import ConstraintConfig
+        ConstraintConfig.objects.create(
+            name='Minimizar janelas vagas', key='min_gap_weight', is_hard=False, weight=85
+        )
+        client = APIClient()
+
+        # Act
+        response = client.post(
+            '/api/solver/run/',
+            {'name': 'Teste Pesos', 'semester': '2026.1', 'weights': {'min_gap_weight': 25}},
+            format='json',
+        )
+
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        cfg = ConstraintConfig.objects.get(key='min_gap_weight')
+        self.assertEqual(cfg.weight, 25)

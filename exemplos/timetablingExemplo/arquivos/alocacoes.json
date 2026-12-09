@@ -1,0 +1,173 @@
+[
+    {
+        "id": "47e7a443-3f32-437a-ac5d-f1e18ab42bd7",
+        "turma_id": "d0d8deb5-ee87-4262-807d-1a38987cd4ea",
+        "disciplina_id": "e26d9699-448d-4b20-adbb-11322077ba84",
+        "professor_id": "4f581d14-3002-4ef1-a6da-53798bb0cf14",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "29a4d320-7d80-4a6a-87bb-c69ec6404c08",
+        "turma_id": "d0d8deb5-ee87-4262-807d-1a38987cd4ea",
+        "disciplina_id": "a3f9640f-5bc0-4d5f-8270-9481685c186a",
+        "professor_id": "8032eae3-096c-4738-89a7-6493fbab832e",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "22241671-40bc-4885-91b2-0cef2ce67e9c",
+        "turma_id": "d0d8deb5-ee87-4262-807d-1a38987cd4ea",
+        "disciplina_id": "0f551816-7cb8-4df8-86fa-227859e6a1d7",
+        "professor_id": "ae2e6d5a-336c-4a2a-b748-083a8689b3ef",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "ae470d57-6fbc-40c7-81e4-76aceac5de0c",
+        "turma_id": "d0d8deb5-ee87-4262-807d-1a38987cd4ea",
+        "disciplina_id": "04da17b4-1738-4784-b911-170d1c118415",
+        "professor_id": "ef0a1a9e-59db-41e3-a4b8-693b6a98d88b",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "ab66b2ac-e425-4c0e-910f-85fbf58fe9cb",
+        "turma_id": "d0d8deb5-ee87-4262-807d-1a38987cd4ea",
+        "disciplina_id": "24c7c3b3-c6e5-43c0-b10d-9bb503553f71",
+        "professor_id": "e7503b05-6ec1-44d2-9beb-7c942b59de52",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 2
+    },
+    {
+        "id": "5a652ad5-bc4b-44aa-a3d4-30c5310019b7",
+        "turma_id": "d0d8deb5-ee87-4262-807d-1a38987cd4ea",
+        "disciplina_id": "11129ca1-5d5c-4775-9700-2e196bcb0e63",
+        "professor_id": "717e8b43-5993-43b8-bac9-e63abf7a4c5b",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 2
+    },
+    {
+        "id": "aa115660-b1c3-415b-9ee4-5f6099bc45b7",
+        "turma_id": "418620a0-972d-4b83-8ce9-8612998f8794",
+        "disciplina_id": "d9f8b88a-031a-4fac-bbf0-1132e3d14f11",
+        "professor_id": "c0c542be-c119-4b0c-9e41-a3435079c79f",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "ead8ceb4-1a9b-4d6e-a655-85a527e427b5",
+        "turma_id": "418620a0-972d-4b83-8ce9-8612998f8794",
+        "disciplina_id": "fa0b5411-2223-4f93-aae3-adb1acab2b36",
+        "professor_id": "48ddb85c-5738-4e27-b559-39ebd79aa109",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "e8c75416-d70a-408a-9385-73b4f7fbe3f0",
+        "turma_id": "418620a0-972d-4b83-8ce9-8612998f8794",
+        "disciplina_id": "269cd4af-2f20-4368-b6ce-48802e03ca72",
+        "professor_id": "2a532aff-4752-4d5e-b86a-0c12bfb7961f",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "fe1cecd5-edbb-4e9e-8051-c4f20cd40845",
+        "turma_id": "418620a0-972d-4b83-8ce9-8612998f8794",
+        "disciplina_id": "a8a69c4d-1beb-4c9b-8ad0-31a344145d3d",
+        "professor_id": "d18363c1-51cd-4d94-bc92-bb036ad976fb",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "a1020d5b-dff1-4d10-8517-8f4dd4f6c61c",
+        "turma_id": "418620a0-972d-4b83-8ce9-8612998f8794",
+        "disciplina_id": "7b7691be-5f24-4370-9366-0d3d2d5af6e9",
+        "professor_id": "4f581d14-3002-4ef1-a6da-53798bb0cf14",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 2
+    },
+    {
+        "id": "dfd377b6-6e42-41a6-a916-26f35503074a",
+        "turma_id": "418620a0-972d-4b83-8ce9-8612998f8794",
+        "disciplina_id": "38c2851c-2f4e-463c-9c30-6780c7565cbc",
+        "professor_id": "8032eae3-096c-4738-89a7-6493fbab832e",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "ad341282-aba4-4fc1-958b-dd8f1455500d",
+        "turma_id": "f8afc1e0-396e-4dee-aaa7-af9f844cf509",
+        "disciplina_id": "342ae63b-4e6b-4f92-a82b-46688a5a4710",
+        "professor_id": "ae2e6d5a-336c-4a2a-b748-083a8689b3ef",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "98625629-1b1c-4589-a2c3-a10f01a8ac13",
+        "turma_id": "f8afc1e0-396e-4dee-aaa7-af9f844cf509",
+        "disciplina_id": "d70d18cb-0664-490f-93a1-7e886331bf4f",
+        "professor_id": "ef0a1a9e-59db-41e3-a4b8-693b6a98d88b",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "ea9ef310-9b63-4d63-b5ab-ef75b3f76b5a",
+        "turma_id": "f8afc1e0-396e-4dee-aaa7-af9f844cf509",
+        "disciplina_id": "cf90021c-484a-4ff9-97fc-721b369f49d8",
+        "professor_id": "e7503b05-6ec1-44d2-9beb-7c942b59de52",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 2
+    },
+    {
+        "id": "e5580306-34c1-4a91-b1d0-c39011696ba8",
+        "turma_id": "f8afc1e0-396e-4dee-aaa7-af9f844cf509",
+        "disciplina_id": "593ad500-40db-4df2-a360-da4439e0d987",
+        "professor_id": "717e8b43-5993-43b8-bac9-e63abf7a4c5b",
+        "qtd_aulas": 4,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 4
+    },
+    {
+        "id": "6dd59abc-d02b-4035-9286-7d173ead8662",
+        "turma_id": "f8afc1e0-396e-4dee-aaa7-af9f844cf509",
+        "disciplina_id": "b2650109-1846-4a78-9728-dd6db58259c2",
+        "professor_id": "c0c542be-c119-4b0c-9e41-a3435079c79f",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 2
+    },
+    {
+        "id": "53099eeb-9f2f-4dcc-8110-d2d068338a6d",
+        "turma_id": "f8afc1e0-396e-4dee-aaa7-af9f844cf509",
+        "disciplina_id": "3b597e73-c45b-4c21-a758-071305396912",
+        "professor_id": "48ddb85c-5738-4e27-b559-39ebd79aa109",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 2
+    },
+    {
+        "id": "768fafd1-2c1b-4e41-9b4c-367a6d3d2ef3",
+        "turma_id": "f8afc1e0-396e-4dee-aaa7-af9f844cf509",
+        "disciplina_id": "e26d9699-448d-4b20-adbb-11322077ba84",
+        "professor_id": "4f581d14-3002-4ef1-a6da-53798bb0cf14",
+        "qtd_aulas": 2,
+        "min_aulas_unidas": 2,
+        "max_aulas_unidas": 2
+    }
+]

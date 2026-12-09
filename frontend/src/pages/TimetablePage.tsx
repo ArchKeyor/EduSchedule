@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { TimetableSchedule, SchoolClass, Teacher, ClassRoom, TimeSlot, Subject, Shift, TimetableSlotAssignment } from '../types';
 import {
   CheckSquare, Plus, Trash2, Sparkles, Loader2, RefreshCw, CheckCircle2,
@@ -15,7 +15,7 @@ interface TimetablePageProps {
   slots: TimeSlot[];
   shifts?: Shift[];
   subjects?: Subject[];
-  onRunSolver?: () => Promise<void> | void;
+  onRunSolver?: (weights?: Record<string, number>) => Promise<void> | void;
   onRefresh?: () => void;
   isSolving?: boolean;
 }
@@ -169,21 +169,48 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({
   const [balanceWeight, setBalanceWeight] = useState(70);
   const [concentrationWeight, setConcentrationWeight] = useState(60);
 
+  useEffect(() => {
+    let active = true;
+    api.getConstraints()
+      .then((configs) => {
+        if (!active) return;
+        for (const cfg of configs) {
+          if (cfg.key === 'min_gap_weight') setGapWeight(cfg.weight);
+          else if (cfg.key === 'double_lesson_weight') setDoubleWeight(cfg.weight);
+          else if (cfg.key === 'daily_balance_weight') setBalanceWeight(cfg.weight);
+          else if (cfg.key === 'day_concentration_weight') setConcentrationWeight(cfg.weight);
+        }
+      })
+      .catch(() => {
+        // Keep defaults if constraints endpoint fails
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const solvingActive = isSolving || internalSolving;
+
+  const currentWeights = {
+    min_gap_weight: gapWeight,
+    double_lesson_weight: doubleWeight,
+    daily_balance_weight: balanceWeight,
+    day_concentration_weight: concentrationWeight,
+  };
 
   const handleGenerateTimetable = async () => {
     if (solvingActive) return;
 
     if (onRunSolver) {
-      await onRunSolver();
+      await onRunSolver(currentWeights);
       return;
     }
 
     try {
       setInternalSolving(true);
       setStatusMessage('Otimizando alocação com motor IA...');
-      const res = await runSolver('Grade Oficial 2026.1 (IA Timetabling)', '1º Semestre 2026');
-      setStatusMessage(`Grade gerada com sucesso! Viabilidade: ${res.viability_score || 100}%`);
+      const res = await runSolver('Grade Oficial 2026.1 (IA Timetabling)', '1º Semestre 2026', currentWeights);
+      setStatusMessage(`Grade gerada com sucesso! Viabilidade: ${res.viability_score ?? 0}%`);
       if (onRefresh) onRefresh();
     } catch (err: any) {
       alert('Erro ao executar solver: ' + err.message);
@@ -244,8 +271,8 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({
     return true;
   }) || [];
 
-  const getAssignmentForList = (list: TimetableSlotAssignment[], dayId: number, slot: TimeSlot) => {
-    return list.find(a =>
+  const getAssignmentsForList = (list: TimetableSlotAssignment[], dayId: number, slot: TimeSlot) => {
+    return list.filter(a =>
       a.day_of_week === dayId &&
       (a.time_slot === slot.id || (!a.time_slot && a.slot_order === slot.order))
     );
@@ -315,67 +342,78 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({
                 </td>
 
                 {days.map(d => {
-                  const assignment = getAssignmentForList(assignmentsList, d.id, slot);
-                  const subjectColor = assignment?.subject_color || '#4F46E5';
+                  const cellAssignments = getAssignmentsForList(assignmentsList, d.id, slot);
 
                   return (
                     <td key={d.id} className="p-2 border-r border-slate-200 last:border-r-0 align-top min-w-[160px]">
-                      {assignment ? (
-                        <div
-                          className="rounded-xl p-3 hover:shadow-md transition-all relative group border"
-                          style={{
-                            backgroundColor: `${subjectColor}14`,
-                            borderColor: `${subjectColor}40`,
-                            borderLeftWidth: '4px',
-                            borderLeftColor: subjectColor,
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteAssignment(assignment.id);
-                            }}
-                            className="opacity-0 group-hover:opacity-100 p-1 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-md transition absolute top-2 right-2 cursor-pointer shadow-2xs border border-slate-200"
-                            title="Remover aula"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                      {cellAssignments.length > 0 ? (
+                        <div className="space-y-2">
+                          {cellAssignments.map(assignment => {
+                            const subjectColor = assignment.subject_color || '#4F46E5';
+                            const isHardConflict = assignment.conflict_type === 'HARD_CLASH';
 
-                          {assignment.has_conflict && (
-                            <div
-                              className="absolute -top-2 -left-1 bg-amber-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow-xs flex items-center space-x-0.5"
-                              title={assignment.conflict_message || 'Aviso de horário'}
-                            >
-                              <AlertTriangle className="w-2.5 h-2.5 inline mr-0.5" />
-                              <span>Janela</span>
-                            </div>
-                          )}
+                            return (
+                              <div
+                                key={assignment.id}
+                                className="rounded-xl p-3 hover:shadow-md transition-all relative group border"
+                                style={{
+                                  backgroundColor: `${subjectColor}14`,
+                                  borderColor: isHardConflict ? '#f43f5e' : `${subjectColor}40`,
+                                  borderLeftWidth: '4px',
+                                  borderLeftColor: isHardConflict ? '#e11d48' : subjectColor,
+                                }}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteAssignment(assignment.id);
+                                  }}
+                                  className="opacity-0 group-hover:opacity-100 p-1 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-md transition absolute top-2 right-2 cursor-pointer shadow-2xs border border-slate-200"
+                                  title="Remover aula"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
 
-                          <div className="flex justify-between items-start pr-5">
-                            <span className="font-extrabold text-slate-900 text-xs leading-snug line-clamp-1">
-                              {assignment.subject_name}
-                            </span>
-                          </div>
+                                {assignment.has_conflict && (
+                                  <div
+                                    className={`absolute -top-2 -left-1 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow-xs flex items-center space-x-0.5 ${
+                                      isHardConflict ? 'bg-rose-600' : 'bg-amber-500'
+                                    }`}
+                                    title={assignment.conflict_message || 'Aviso de horário'}
+                                  >
+                                    <AlertTriangle className="w-2.5 h-2.5 inline mr-0.5" />
+                                    <span>{isHardConflict ? 'Choque' : 'Janela'}</span>
+                                  </div>
+                                )}
 
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <span
-                              className="text-[10px] text-white px-1.5 py-0.5 rounded-md font-mono font-black shadow-2xs"
-                              style={{ backgroundColor: subjectColor }}
-                            >
-                              {assignment.subject_code}
-                            </span>
-                            {assignment.is_manual_override && (
-                              <span className="text-[9px] bg-slate-200 text-slate-700 px-1 py-0.5 rounded font-semibold">
-                                Manual
-                              </span>
-                            )}
-                          </div>
+                                <div className="flex justify-between items-start pr-5">
+                                  <span className="font-extrabold text-slate-900 text-xs leading-snug line-clamp-1">
+                                    {assignment.subject_name}
+                                  </span>
+                                </div>
 
-                          <p className="text-[11px] font-semibold text-slate-700 mt-2 truncate flex items-center gap-1">
-                            <span className="text-slate-400">👤</span>
-                            <span>{viewMode === 'prof' ? assignment.class_name : assignment.teacher_name}</span>
-                          </p>
+                                <div className="flex items-center gap-1.5 mt-1">
+                                  <span
+                                    className="text-[10px] text-white px-1.5 py-0.5 rounded-md font-mono font-black shadow-2xs"
+                                    style={{ backgroundColor: subjectColor }}
+                                  >
+                                    {assignment.subject_code}
+                                  </span>
+                                  {assignment.is_manual_override && (
+                                    <span className="text-[9px] bg-slate-200 text-slate-700 px-1 py-0.5 rounded font-semibold">
+                                      Manual
+                                    </span>
+                                  )}
+                                </div>
+
+                                <p className="text-[11px] font-semibold text-slate-700 mt-2 truncate flex items-center gap-1">
+                                  <span className="text-slate-400">👤</span>
+                                  <span>{viewMode === 'prof' ? assignment.class_name : assignment.teacher_name}</span>
+                                </p>
+                              </div>
+                            );
+                          })}
                         </div>
                       ) : (
                         <div
@@ -467,59 +505,103 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({
       )}
 
       {/* KPI Stats Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-indigo-200 transition">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-            <span className="font-semibold">Score de Viabilidade</span>
-            <span className="text-emerald-600 font-bold">{schedule?.viability_score ?? 98.4}%</span>
-          </div>
-          <div className="text-2xl font-extrabold text-slate-900 flex items-center gap-1.5">
-            <span>{schedule?.viability_score && schedule.viability_score >= 95 ? 'Excelente' : 'Ótimo'}</span>
-            <CheckCircle2 className="w-5 h-5 text-emerald-500 inline" />
-          </div>
-          <div className="w-full bg-slate-100 rounded-full h-1.5 mt-3 overflow-hidden">
+      {(() => {
+        const viabilityScore = schedule?.viability_score ?? 0;
+        const hardCount = schedule?.hard_violations_count ?? 0;
+        const softScore = Math.round(schedule?.soft_penalties_score ?? 0);
+
+        const viabilityMeta = !schedule
+          ? { label: 'Aguardando', textClass: 'text-slate-500', barClass: 'bg-slate-300', isAlert: true }
+          : hardCount > 0 || viabilityScore === 0
+          ? { label: 'Com Conflitos', textClass: 'text-rose-600', barClass: 'bg-rose-500', isAlert: true }
+          : viabilityScore >= 90
+          ? { label: 'Excelente', textClass: 'text-emerald-600', barClass: 'bg-emerald-500', isAlert: false }
+          : viabilityScore >= 70
+          ? { label: 'Bom', textClass: 'text-indigo-600', barClass: 'bg-indigo-500', isAlert: false }
+          : { label: 'Parcial', textClass: 'text-amber-600', barClass: 'bg-amber-500', isAlert: true };
+
+        const softMeta = !schedule
+          ? { label: '-', textClass: 'text-slate-500' }
+          : softScore === 0
+          ? { label: 'Perfeita', textClass: 'text-emerald-600' }
+          : softScore <= 250
+          ? { label: 'Moderada', textClass: 'text-amber-600' }
+          : { label: 'Elevada', textClass: 'text-orange-600' };
+
+        return (
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-indigo-200 transition">
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold">Score de Viabilidade</span>
+                <span className={`font-bold ${viabilityMeta.textClass}`}>
+                  {schedule ? `${viabilityScore}%` : '--'}
+                </span>
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>{viabilityMeta.label}</span>
+                {viabilityMeta.isAlert ? (
+                  <AlertTriangle className={`w-5 h-5 inline ${viabilityMeta.textClass}`} />
+                ) : (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 inline" />
+                )}
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-1.5 mt-3 overflow-hidden">
+                <div
+                  className={`${viabilityMeta.barClass} h-1.5 rounded-full transition-all duration-500`}
+                  style={{ width: `${schedule ? viabilityScore : 0}%` }}
+                ></div>
+              </div>
+            </div>
+
             <div
-              className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500"
-              style={{ width: `${schedule?.viability_score ?? 98.4}%` }}
-            ></div>
-          </div>
-        </div>
+              className={`bg-white p-4 rounded-xl border shadow-xs transition ${
+                hardCount > 0 ? 'border-rose-200 hover:border-rose-300' : 'border-slate-200 hover:border-emerald-200'
+              }`}
+            >
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold">Restrições Rígidas (Hard)</span>
+                <span className={`font-bold ${hardCount > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                  {hardCount} {hardCount === 1 ? 'violação' : 'violações'}
+                </span>
+              </div>
+              <div className={`text-2xl font-extrabold ${hardCount > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                {hardCount} {hardCount === 1 ? 'Choque' : 'Choques'}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-2">
+                {hardCount > 0
+                  ? 'Instância sobrecarregada: há choques ou bloqueios residuais'
+                  : 'Sem colisões de horários de docentes ou turmas'}
+              </p>
+            </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-emerald-200 transition">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-            <span className="font-semibold">Restrições Rígidas (Hard)</span>
-            <span className="text-emerald-600 font-bold">{schedule?.hard_violations_count ?? 0} violações</span>
-          </div>
-          <div className="text-2xl font-extrabold text-emerald-600">0 Choques</div>
-          <p className="text-[11px] text-slate-500 mt-2">Sem colisões de horários de docentes ou turmas</p>
-        </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-amber-200 transition">
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold">Penalidades Suaves (Soft)</span>
+                <span className={`font-bold ${softMeta.textClass}`}>{softScore} pts</span>
+              </div>
+              <div className={`text-2xl font-extrabold ${softMeta.textClass}`}>
+                {softMeta.label}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-2">Janelas ociosas, aulas geminadas e distribuição semanal</p>
+            </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-amber-200 transition">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-            <span className="font-semibold">Penalidades Suaves (Soft)</span>
-            <span className="text-amber-600 font-bold">{schedule?.soft_penalties_score ?? 0} pts</span>
-          </div>
-          <div className="text-2xl font-extrabold text-amber-600">
-            {schedule?.soft_penalties_score === 0 ? 'Perfeita' : '95.2% Conforto'}
-          </div>
-          <p className="text-[11px] text-slate-500 mt-2">Janelas ociosas minimizadas e aulas geminadas</p>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-indigo-200 transition">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-            <span className="font-semibold">Aulas Alocadas ({selectedClassName})</span>
-            <span className="text-indigo-600 font-bold">
-              {totalAllocatedForCurrentView} / {expectedLessonsCount || totalAllocatedForCurrentView} aulas
-            </span>
-          </div>
-          <div className="text-2xl font-extrabold text-slate-900">
-            {totalAllocatedForCurrentView > 0 ? `${totalAllocatedForCurrentView} Aulas` : 'Aguardando Solver'}
-          </div>
-          <p className="text-[11px] text-slate-500 mt-2">
-            {effectiveClasses.length} Turmas • {teachers.length} Professores • {effectiveSlots.filter(s => !s.is_break).length} Períodos/dia
-          </p>
-        </div>
-      </section>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-indigo-200 transition">
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold">Aulas Alocadas ({selectedClassName})</span>
+                <span className="text-indigo-600 font-bold">
+                  {totalAllocatedForCurrentView} / {expectedLessonsCount || totalAllocatedForCurrentView} aulas
+                </span>
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900">
+                {totalAllocatedForCurrentView > 0 ? `${totalAllocatedForCurrentView} Aulas` : 'Aguardando Solver'}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-2">
+                {effectiveClasses.length} Turmas • {teachers.length} Professores • {effectiveSlots.filter(s => !s.is_break).length} Períodos/dia
+              </p>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Control Bar with Class / Entity Filter (Tarefa D4) */}
       <section className="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 shadow-xs">
@@ -563,19 +645,21 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Por Professor</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode('sala');
-                  if (rooms[0]) setSelectedEntityId(rooms[0].id);
-                }}
-                className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer flex items-center space-x-1 ${
-                  viewMode === 'sala' ? 'bg-white text-indigo-600 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                <span>Por Sala</span>
-              </button>
+              {rooms.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode('sala');
+                    if (rooms[0]) setSelectedEntityId(rooms[0].id);
+                  }}
+                  className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer flex items-center space-x-1 ${
+                    viewMode === 'sala' ? 'bg-white text-indigo-600 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Por Sala</span>
+                </button>
+              )}
             </div>
           </div>
 

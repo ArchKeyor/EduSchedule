@@ -271,10 +271,31 @@ class TimetablingSolver:
                 if 'teacher_id' in s and 'day' in s:
                     warning_map[(s['teacher_id'], s['day'])] = s['message']
 
+            teacher_slot_counts = {}
+            for a in best_assignments:
+                t_slot_key = (a['teacher_id'], a['day'], a['slot_id'])
+                teacher_slot_counts[t_slot_key] = teacher_slot_counts.get(t_slot_key, 0) + 1
+
             slot_assignment_objs = []
             for a in best_assignments:
-                has_warn = (a['teacher_id'], a['day']) in warning_map
-                msg = warning_map.get((a['teacher_id'], a['day']), None)
+                t_slot_key = (a['teacher_id'], a['day'], a['slot_id'])
+                is_blocked = avail_map.get(t_slot_key) == 'BLOCKED'
+                is_clash = teacher_slot_counts.get(t_slot_key, 0) > 1
+
+                if is_clash or is_blocked:
+                    has_warn = True
+                    c_type = 'HARD_CLASH'
+                    reasons = []
+                    if is_clash:
+                        reasons.append("Choque de docente no mesmo horário")
+                    if is_blocked:
+                        reasons.append("Horário bloqueado pelo docente")
+                    msg = " • ".join(reasons)
+                else:
+                    has_warn = (a['teacher_id'], a['day']) in warning_map
+                    c_type = 'SOFT_GAP' if has_warn else None
+                    msg = warning_map.get((a['teacher_id'], a['day']), None)
+
                 slot_assignment_objs.append(
                     TimetableSlotAssignment(
                         timetable_schedule=schedule,
@@ -284,7 +305,7 @@ class TimetablingSolver:
                         subject_id=a['subject_id'],
                         teacher_id=a['teacher_id'],
                         has_conflict=has_warn,
-                        conflict_type='SOFT_GAP' if has_warn else None,
+                        conflict_type=c_type,
                         conflict_message=msg
                     )
                 )

@@ -370,11 +370,15 @@ export async function deleteAssignment(id: number): Promise<void> {
   if (!res.ok) throw new Error('Falha ao remover aula');
 }
 
-export async function runSolver(name?: string, semester?: string) {
+export async function runSolver(
+  name?: string,
+  semester?: string,
+  weights?: Record<string, number>
+) {
   const res = await fetch(`${API_BASE}/solver/run/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, semester })
+    body: JSON.stringify({ name, semester, weights })
   });
   if (!res.ok) throw new Error('Erro na execução do solver');
   return res.json();
