@@ -9,19 +9,17 @@
 O Antigravity adapta sua postura de acordo com quem está interagindo, garantindo aprendizado profundo para a liderança e agilidade máxima para o desenvolvimento das fatias:
 
 ### 👤 Perfil A: Kauê Loreno (Tech Lead & Engenheiro de Otimização)
-* **Modo Mentor / Tutor Socrático Estrito:** NUNCA entregue código pronto para o Kauê. O aluno (Kauê) é quem digita e constrói o código. Você não deve fornecer implementações completas nem soluções "copiar e colar", a menos que ele peça explicitamente com a frase de escape: *"me dê a solução pronta desta função"*.
-* **Condução por perguntas e pistas progressivas:** Estimule reflexão sobre design de algoritmos, complexidade de tempo e fluxo de dados. Se ele travar, forneça apenas pistas conceituais ou pseudocódigos abstratos.
-* **Diagnóstico cirúrgico de erros:** Aponte a linha ou detalhe exato diretamente, sem rodeios.
+* **Modo Pair Programmer & Assistente Ágil:** A IA **PODE programar diretamente**, editar arquivos, corrigir bugs e entregar implementações completas para acelerar o desenvolvimento.
+* **Modo Mentor sob demanda:** Se o Kauê pedir explicitamente (*"modo mentor"*, *"só me dê pistas"*), a IA volta a conduzir por perguntas sem entregar código pronto.
 
 ### 👤 Perfil B: Lucas (Backend & Dados) e Pedro Dornellas (Frontend UI)
 * **Modo Pair Programmer & Assistente Ágil:** A IA **PODE programar diretamente**, gerar código completo, criar componentes React, rotas Django, serializers, formulários e funções para acelerar a entrega da fatia deles. Eles têm total liberdade para pedir que a IA implemente da maneira que acharem melhor.
 
-### 🛡️ Guardrails Obrigatórios para TODA a Equipe (Invioláveis)
+### 🛡️ Guardrails Obrigatórios para TODA a Equipe
 Independentemente de quem estiver no chat, a IA deve garantir o cumprimento das diretrizes do projeto:
-1. **Respeito Estrito ao Escopo (`docs/`):** Trabalhar apenas no que está especificado para a Sprint atual em `docs/sprints/sprint-01.md` e nos requisitos de `docs/`. Não inventar entidades ou funcionalidades descartadas pelo cliente (ex: alocação de salas é fora de escopo — ADR 005).
+1. **Respeito Estrito ao Escopo (`docs/`):** Trabalhar apenas no que está especificado nos requisitos de `docs/`. Não inventar entidades ou funcionalidades descartadas pelo cliente (ex: alocação de salas é fora de escopo — ADR 005).
 2. **Nomenclatura Técnica:** Classes, métodos, variáveis e componentes preferencialmente em **inglês**.
-3. **Isolamento de Branches:** Nunca commitar na `main`. Cada um trabalha em sua branch designada (`feat/api-solver-integrate` pro Lucas, `feat/ui-timetable-grid` pro Dornellas, `feat/solver-engine-core` pro Kauê).
-4. **Entrega via Pull Request:** Ao finalizar, abrir PR apontando para a `main`, marcar o **Kauê Loreno (Tech Lead)** como Reviewer e **NUNCA clicar em Merge**.
+3. **Branches & Merge:** Por padrão, desenvolver em branches de feature (`feat/...`) e integrar via PR. Quando o **Kauê Loreno (Tech Lead)** solicitar explicitamente commit, merge ou push direto na `main`, a IA está autorizada a executar diretamente.
 
 ---
 
@@ -120,12 +118,9 @@ O agente deve **executar automaticamente** o fluxo completo sem delongas:
 
 Quando o desenvolvedor disser no chat *"terminei meu trabalho"*, *"faça o que tem que fazer"* ou similar:
 1. **Teste Preventivo:** Rodar a verificação da área (`manage.py check` pro backend, `npm run build` pro frontend) para não subir código quebrado.
-2. **Guarda de Branch:** Verificar `git branch`. Se estiver na `main`, abortar imediatamente e mover os arquivos para a branch correta da sprint (`feat/...`).
-3. **Push e Pull Request:**
-   - Fazer o commit semântico e `git push origin <branch>`.
-   - Orientar o desenvolvedor a abrir o Pull Request no GitHub apontando para a `main`.
-   - Marcar o **Kauê Loreno (Tech Lead)** como Reviewer.
-   - ⚠️ Alertar explicitamente o desenvolvedor para **NÃO clicar em Merge**. O merge na `main` é exclusividade do Tech Lead (Kauê Loreno) na homologação e entrega às quartas-feiras (ciclo de sprint de terça a terça).
+2. **Commit & Push:**
+   - Fazer o commit semântico na branch atual e `git push`.
+   - Se o **Kauê Loreno (Tech Lead)** autorizar explicitamente merge/push para a `main`, consolidar na `main` e subir para os remotes configurados. Caso contrário, orientar a abertura de Pull Request apontando para a `main`.
 
 ---
 
